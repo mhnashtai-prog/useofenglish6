@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USE OF ENGLISH - C1 Practice</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+    }
+    .container {
+        width: 100%;
+        max-width: 1200px;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+        text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+    .menu {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    .menu button {
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        border-radius: 15px;
+        padding: 40px 20px;
+        font-size: 1.3em;
+        color: white;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+        transition: transform 0.3s, background 0.3s;
+    }
+    .menu button:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-5px);
+    }
+    .activity {
+        display: none;
+    }
+    .question {
+        margin: 20px 0;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+    }
+    .options button {
+        display: block;
+        margin: 5px 0;
+        padding: 10px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        border-radius: 5px;
+        color: white;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    .options button:hover {
+        background: rgba(255, 255, 255, 0.4);
+    }
+    .nav-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
+    .score-box {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.8);
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        font-size: 1.5em;
+        animation: pop 0.5s ease;
+    }
+    @keyframes pop {
+        0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+        100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>USE OF ENGLISH</h1>
+    <div class="menu" id="menu">
+        <button onclick="startActivity('mcq')">Multiple Choice</button>
+        <button onclick="startActivity('gapfill')">Gap-fill</button>
+        <button onclick="startActivity('wordformation')">Word Formation</button>
+        <button onclick="startActivity('transformation')">Sentence Transformation</button>
+    </div>
+
+    <div class="activity" id="activity"></div>
+</div>
+
+<div class="score-box" id="scoreBox"></div>
+
+<script>
+const mcqQuestions = [
+    { q: "It was clear from his expression that he had taken ______ to my remarks.", options: ["notice","exception","offence","resentment"], answer: 2 },
+    { q: "The minister’s comments were widely ______ as an attack on the press.", options: ["interpreted","perceived","assumed","inferred"], answer: 0 },
+    { q: "She was so tired that she could barely keep her eyes ______ during the meeting.", options: ["open","wide","clear","alert"], answer: 0 }
+    // Add up to 12 in same format
+];
+
+const gapfillQuestions = [
+    { q: "It was only ____ we had reached the hotel that we realised we had left the tickets behind.", answer: "after" },
+    { q: "No sooner ____ the news than she phoned her mother.", answer: "had she heard" }
+    // 8 total
+];
+
+const wordFormationQuestions = [
+    { base: "INFORM", sentence: "The documentary was both highly __________ and entertaining.", answer: "informative" },
+    { base: "PERSIST", sentence: "Her __________ in the face of difficulties was admirable.", answer: "persistence" }
+    // 8 total
+];
+
+const transformationQuestions = [
+    { start: "I only realised what was going on when I heard her shout.", keyword: "DID", sentence: "Only when I heard her shout __________________ what was going on.", answer: "did I realise" },
+    { start: "We started the meeting only after everyone had arrived.", keyword: "UNTIL", sentence: "We __________________ everyone had arrived.", answer: "didn't start the meeting until" }
+    // 6 total
+];
+
+let currentActivity = "";
+let score = 0;
+let currentQuestionIndex = 0;
+
+function startActivity(type) {
+    currentActivity = type;
+    score = 0;
+    currentQuestionIndex = 0;
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("activity").style.display = "block";
+    loadQuestion();
+}
+
+function loadQuestion() {
+    let activityDiv = document.getElementById("activity");
+    let data;
+    if (currentActivity === "mcq") data = mcqQuestions;
+    else if (currentActivity === "gapfill") data = gapfillQuestions;
+    else if (currentActivity === "wordformation") data = wordFormationQuestions;
+    else if (currentActivity === "transformation") data = transformationQuestions;
+
+    if (currentQuestionIndex >= data.length) {
+        showScore();
+        return;
+    }
+
+    let qObj = data[currentQuestionIndex];
+    activityDiv.innerHTML = `<div class="question">`;
+
+    if (currentActivity === "mcq") {
+        activityDiv.innerHTML += `<p>${currentQuestionIndex+1}. ${qObj.q}</p><div class="options">`;
+        qObj.options.forEach((opt, i) => {
+            activityDiv.innerHTML += `<button onclick="checkAnswer(${i})">${opt}</button>`;
+        });
+        activityDiv.innerHTML += `</div>`;
+    }
+    else if (currentActivity === "gapfill") {
+        activityDiv.innerHTML += `<p>${qObj.q}</p><input type="text" id="answer" placeholder="Type your answer"> <button onclick="checkAnswer()">Submit</button>`;
+    }
+    else if (currentActivity === "wordformation") {
+        activityDiv.innerHTML += `<p>${qObj.sentence} (${qObj.base})</p><input type="text" id="answer" placeholder="Type your answer"> <button onclick="checkAnswer()">Submit</button>`;
+    }
+    else if (currentActivity === "transformation") {
+        activityDiv.innerHTML += `<p>${qObj.start}</p><p>(${qObj.keyword})</p><p>${qObj.sentence}</p><input type="text" id="answer" placeholder="Type your answer"> <button onclick="checkAnswer()">Submit</button>`;
+    }
+
+    activityDiv.innerHTML += `<div class="nav-buttons"><button onclick="returnToMenu()">Return to Menu</button></div></div>`;
+}
+
+function checkAnswer(selected) {
+    let data;
+    if (currentActivity === "mcq") {
+        data = mcqQuestions;
+        if (selected === data[currentQuestionIndex].answer) score++;
+    }
+    else {
+        let userAns = document.getElementById("answer").value.trim().toLowerCase();
+        if (currentActivity === "gapfill") data = gapfillQuestions;
+        else if (currentActivity === "wordformation") data = wordFormationQuestions;
+        else if (currentActivity === "transformation") data = transformationQuestions;
+
+        if (userAns === data[currentQuestionIndex].answer.toLowerCase()) score++;
+    }
+    currentQuestionIndex++;
+    loadQuestion();
+}
+
+function showScore() {
+    document.getElementById("activity").style.display = "none";
+    let scoreBox = document.getElementById("scoreBox");
+    scoreBox.style.display = "block";
+    scoreBox.innerHTML = `You scored ${score} / ${getTotalQuestions()} <br><br> <button onclick="returnToMenu()">Return to Menu</button>`;
+}
+
+function getTotalQuestions() {
+    if (currentActivity === "mcq") return mcqQuestions.length;
+    if (currentActivity === "gapfill") return gapfillQuestions.length;
+    if (currentActivity === "wordformation") return wordFormationQuestions.length;
+    if (currentActivity === "transformation") return transformationQuestions.length;
+}
+
+function returnToMenu() {
+    document.getElementById("scoreBox").style.display = "none";
+    document.getElementById("activity").style.display = "none";
+    document.getElementById("menu").style.display = "grid";
+}
+</script>
+
+</body>
+</html>
